@@ -1,0 +1,42 @@
+# my global config
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it's Prometheus itself.
+scrape_configs:
+  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["prometheus:9090"]  # Changed from localhost to container name
+
+  - job_name: 'vitals_statsd_exporter'
+    scrape_interval: "5s"
+    static_configs:
+      - targets: ['statsd:9102']
+      
+  - job_name: 'kong'
+    scrape_interval: 5s
+    metrics_path: /metrics
+    static_configs:
+      - targets: 
+        - 'kong-cp:8001'  # Removed /metrics suffix
+        # - 'kong-dp:8001'  # Removed /metrics suffix
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        regex: '([^:]+)(:[0-9]+)?'
+        replacement: '${1}'

@@ -1,0 +1,339 @@
+_format_version: "3.0"
+plugins:
+- config:
+    ai_metrics: true
+    bandwidth_metrics: true
+    latency_metrics: true
+    per_consumer: true
+    status_code_metrics: true
+    upstream_health_metrics: true
+  enabled: true
+  name: prometheus
+  protocols:
+  - grpc
+  - grpcs
+  - http
+  - https
+  tags:
+  - kong-ai
+  - llm
+services:
+- connect_timeout: 60000
+  enabled: true
+  host: api.perplexity.ai
+  name: multi-llm
+  path: /chat/completions
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - headers:
+      x-llm-model:
+      - cohere
+    https_redirect_status_code: 426
+    methods:
+    - POST
+    name: cohere-chat
+    path_handling: v0
+    paths:
+    - /v1/chat
+    plugins:
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/COHERE_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: openai
+        logging:
+          log_payloads: false
+          log_statistics: false
+        max_request_body_size: 8192
+        model:
+          name: command-a-03-2025
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: cohere
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - cohere
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - cohere
+  - headers:
+      x-llm-model:
+      - gemini
+    https_redirect_status_code: 426
+    methods:
+    - POST
+    name: gemini-chat
+    path_handling: v0
+    paths:
+    - /v1/chat
+    plugins:
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: null
+          header_value: null
+          param_location: query
+          param_name: key
+          param_value: '{vault://env/GEMINI_API_KEY}'
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: false
+        max_request_body_size: 8192
+        model:
+          name: gemini-2.5-flash
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: gemini
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - gemini
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - gemini
+  - headers:
+      x-llm-model:
+      - hugging-face
+    https_redirect_status_code: 426
+    methods:
+    - GET
+    - POST
+    name: hugginface-chat
+    path_handling: v0
+    paths:
+    - /v1/chat
+    plugins:
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/HUGGINGFACE_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: false
+        max_request_body_size: 8192
+        model:
+          name: HuggingFaceTB/SmolLM3-3B
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface:
+              use_cache: true
+              wait_for_model: true
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: huggingface
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - hugginface
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - hugginface-chat
+  - headers:
+      x-llm-model:
+      - mistral
+    https_redirect_status_code: 426
+    methods:
+    - POST
+    name: mistral-chat
+    path_handling: v0
+    paths:
+    - /v1/chat
+    plugins:
+    - config:
+        auth:
+          allow_override: true
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/MISTRAL_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: true
+        max_request_body_size: 8192
+        model:
+          name: mistral-small-latest
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: openai
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: mistral
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - mistral
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - mistral-chat
+  - https_redirect_status_code: 426
+    name: ping
+    path_handling: v0
+    paths:
+    - /ping
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  tags:
+  - kong-ai
+  - llm
+  write_timeout: 60000
+vaults:
+- config:
+    prefix: env
+  name: env
+  prefix: local-vault

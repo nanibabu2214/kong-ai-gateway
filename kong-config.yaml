@@ -248,6 +248,8 @@ services:
     methods:
     - POST
     name: route-prompt-template
+    tags:
+      - prompt-template
     path_handling: v0
     paths:
     - /prompt-template
@@ -418,8 +420,6 @@ services:
     strip_path: true
     tags:
     - cohere
-    - kong-ai
-    - llm
   - headers:
       x-llm-model:
       - gemini
@@ -491,8 +491,6 @@ services:
     strip_path: true
     tags:
     - gemini
-    - kong-ai
-    - llm
   - headers:
       x-llm-model:
       - hugging-face
@@ -566,9 +564,7 @@ services:
     response_buffering: true
     strip_path: true
     tags:
-    - hugginface-chat
-    - kong-ai
-    - llm
+    - hugginface
   - headers:
       x-llm-model:
       - mistral
@@ -639,9 +635,7 @@ services:
     response_buffering: true
     strip_path: true
     tags:
-    - mistral-chat
-    - kong-ai
-    - llm
+    - mistral
   - https_redirect_status_code: 426
     name: ping
     path_handling: v0

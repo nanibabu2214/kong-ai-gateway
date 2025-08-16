@@ -20,6 +20,220 @@ plugins:
 services:
 - connect_timeout: 60000
   enabled: true
+  host: api.cohere.com
+  name: AI-Prompt-Decorator
+  path: /v2/chat
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: route-ai-prompt-decorator
+    path_handling: v0
+    paths:
+    - /prompt-decorator
+    plugins:
+    - config:
+        llm_format: openai
+        max_request_body_size: 8192
+        prompts:
+          append:
+          - content: 'based on given city name translate content in response into
+              native lanuage '
+            role: user
+          prepend:
+          - content: you are a weather analyst, based on atmospheric data availabel
+              on web predict weather patterns and analyze climate trends and give
+              weather details for given city name for next 12 hours in brief
+            role: system
+      enabled: true
+      name: ai-prompt-decorator
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-decorator
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/COHERE_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: false
+        max_request_body_size: 8192
+        model:
+          name: command-a-03-2025
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: cohere
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-decorator
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - prompt-decorator
+  tags:
+  - prompt-decorator
+  write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
+  host: httpbin.org
+  name: AI-Prompt-Guard
+  path: /anything
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: prompt-guard
+    path_handling: v0
+    paths:
+    - /prompt-guard
+    plugins:
+    - config:
+        allow_all_conversation_history: false
+        allow_patterns:
+        - (?i).*what is .*
+        - (?i).*how do i .*
+        - (?i).*install .*
+        - (?i).*configure .*
+        - (?i).*reset .*
+        - (?i).*troubleshoot .*
+        deny_patterns:
+        - (?i).*bypass.*(login|password|auth).*
+        - (?i).*hack.*
+        - (?i).*phish.*
+        - (?i).*malware.*
+        - (?i).*cve.*
+        - (?i).*exploit.*
+        - (?i).*social engineering.*
+        - (?i).*pentest.*
+        - (?i).*impersonate.*
+        - (?i).*dating.*
+        llm_format: openai
+        match_all_roles: false
+        max_request_body_size: 8192
+      enabled: true
+      name: ai-prompt-guard
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-guard
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/COHERE_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: false
+        max_request_body_size: 8192
+        model:
+          name: command-a-03-2025
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: null
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: cohere
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-guard
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+    tags:
+    - prompt-guard
+  write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
   host: api.perplexity.ai
   name: multi-llm
   path: /chat/completions
@@ -89,6 +303,8 @@ services:
       - https
       tags:
       - cohere
+      - kong-ai
+      - llm
     preserve_host: false
     protocols:
     - http
@@ -99,6 +315,8 @@ services:
     strip_path: true
     tags:
     - cohere
+    - kong-ai
+    - llm
   - headers:
       x-llm-model:
       - gemini
@@ -160,6 +378,8 @@ services:
       - https
       tags:
       - gemini
+      - kong-ai
+      - llm
     preserve_host: false
     protocols:
     - http
@@ -170,6 +390,8 @@ services:
     strip_path: true
     tags:
     - gemini
+    - kong-ai
+    - llm
   - headers:
       x-llm-model:
       - hugging-face
@@ -234,6 +456,8 @@ services:
       - https
       tags:
       - hugginface
+      - kong-ai
+      - llm
     preserve_host: false
     protocols:
     - http
@@ -244,6 +468,8 @@ services:
     strip_path: true
     tags:
     - hugginface-chat
+    - kong-ai
+    - llm
   - headers:
       x-llm-model:
       - mistral
@@ -305,6 +531,8 @@ services:
       - https
       tags:
       - mistral
+      - kong-ai
+      - llm
     preserve_host: false
     protocols:
     - http
@@ -315,6 +543,8 @@ services:
     strip_path: true
     tags:
     - mistral-chat
+    - kong-ai
+    - llm
   - https_redirect_status_code: 426
     name: ping
     path_handling: v0
@@ -328,6 +558,9 @@ services:
     request_buffering: true
     response_buffering: true
     strip_path: true
+    tags:
+    - kong-ai
+    - llm
   tags:
   - kong-ai
   - llm
@@ -337,3 +570,6 @@ vaults:
     prefix: env
   name: env
   prefix: local-vault
+  tags:
+  - kong-ai
+  - llm

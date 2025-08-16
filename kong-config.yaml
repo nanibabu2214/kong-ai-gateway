@@ -87,7 +87,7 @@ services:
             huggingface: null
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: null
             output_cost: null
             temperature: null
@@ -134,7 +134,7 @@ services:
   - https_redirect_status_code: 426
     methods:
     - POST
-    name: prompt-guard
+    name: route-prompt-guard
     path_handling: v0
     paths:
     - /prompt-guard
@@ -200,7 +200,7 @@ services:
             huggingface: null
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: null
             output_cost: null
             temperature: null
@@ -231,11 +231,116 @@ services:
     strip_path: true
     tags:
     - prompt-guard
+  tags:
+  - prompt-guard
+  write_timeout: 60000
+- connect_timeout: 60000
+  enabled: true
+  host: api.cohere.com
+  name: AI-Prompt-Template
+  path: /v2/chat
+  port: 443
+  protocol: https
+  read_timeout: 60000
+  retries: 5
+  routes:
+  - https_redirect_status_code: 426
+    methods:
+    - POST
+    name: route-prompt-template
+    path_handling: v0
+    paths:
+    - /prompt-template
+    plugins:
+    - config:
+        allow_untemplated_requests: true
+        log_original_request: false
+        max_request_body_size: 8192
+        templates:
+        - name: dictionary
+          template: |-
+            {
+                        "messages": [
+                          {
+                            "role": "user",
+                            "content": "give me one single random word per request from '{{language}}' language and meaning in english just in  2 lines"
+                          }
+                        ]
+                      }
+      enabled: true
+      name: ai-prompt-template
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-template
+    - config:
+        auth:
+          allow_override: false
+          aws_access_key_id: null
+          aws_secret_access_key: null
+          gcp_service_account_json: null
+          gcp_use_service_account: false
+          header_name: Authorization
+          header_value: '{vault://env/COHERE_API_KEY}'
+          param_location: null
+          param_name: null
+          param_value: null
+        llm_format: null
+        logging:
+          log_payloads: false
+          log_statistics: true
+        max_request_body_size: 8192
+        model:
+          name: command-a-03-2025
+          options:
+            anthropic_version: null
+            azure_api_version: "2023-05-15"
+            azure_deployment_id: null
+            azure_instance: null
+            bedrock: null
+            gemini: null
+            huggingface: null
+            input_cost: null
+            llama2_format: null
+            max_tokens: 400
+            mistral_format: null
+            output_cost: null
+            temperature: null
+            top_k: null
+            top_p: null
+            upstream_path: null
+            upstream_url: null
+          provider: cohere
+        model_name_header: true
+        response_streaming: allow
+        route_type: llm/v1/chat
+      enabled: true
+      name: ai-proxy
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - prompt-template
+    preserve_host: false
+    protocols:
+    - http
+    - https
+    regex_priority: 0
+    request_buffering: true
+    response_buffering: true
+    strip_path: true
+  tags:
+  - prompt-template
   write_timeout: 60000
 - connect_timeout: 60000
   enabled: true
   host: api.perplexity.ai
-  name: multi-llm
+  name: AI-Proxy
   path: /chat/completions
   port: 443
   protocol: https
@@ -282,7 +387,7 @@ services:
             huggingface: null
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: null
             output_cost: null
             temperature: null
@@ -303,8 +408,6 @@ services:
       - https
       tags:
       - cohere
-      - kong-ai
-      - llm
     preserve_host: false
     protocols:
     - http
@@ -357,7 +460,7 @@ services:
             huggingface: null
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: null
             output_cost: null
             temperature: null
@@ -378,8 +481,6 @@ services:
       - https
       tags:
       - gemini
-      - kong-ai
-      - llm
     preserve_host: false
     protocols:
     - http
@@ -435,7 +536,7 @@ services:
               wait_for_model: true
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: null
             output_cost: null
             temperature: null
@@ -456,8 +557,6 @@ services:
       - https
       tags:
       - hugginface
-      - kong-ai
-      - llm
     preserve_host: false
     protocols:
     - http
@@ -510,7 +609,7 @@ services:
             huggingface: null
             input_cost: null
             llama2_format: null
-            max_tokens: null
+            max_tokens: 400
             mistral_format: openai
             output_cost: null
             temperature: null
@@ -531,8 +630,6 @@ services:
       - https
       tags:
       - mistral
-      - kong-ai
-      - llm
     preserve_host: false
     protocols:
     - http
@@ -562,8 +659,7 @@ services:
     - kong-ai
     - llm
   tags:
-  - kong-ai
-  - llm
+  - aI-proxy
   write_timeout: 60000
 vaults:
 - config:
@@ -572,4 +668,3 @@ vaults:
   prefix: local-vault
   tags:
   - kong-ai
-  - llm

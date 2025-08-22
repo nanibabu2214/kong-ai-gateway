@@ -1,0 +1,68 @@
+{
+	"info": {
+		"_postman_id": "93a57b47-8a6e-48b2-8638-958108519971",
+		"name": "ai-proxy",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "22354501",
+		"_collection_link": "https://testers-7633.postman.co/workspace/test~fd071c61-e17a-4858-9130-dc63c8aa5f5a/collection/22354501-93a57b47-8a6e-48b2-8638-958108519971?action=share&source=collection_link&creator=22354501"
+	},
+	"item": [
+		{
+			"name": "llm-proxy",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-llm-model",
+						"value": "cohere",
+						"type": "text"
+					},
+					{
+						"key": "apikey",
+						"value": "{{team-cohere}}",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "apikey",
+						"value": "{{llm-owners}}",
+						"type": "text"
+					},
+					{
+						"key": "apikey",
+						"value": "{{team-gcp}}",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"messages\": [\r\n    {\r\n      \"role\": \"system\",\r\n      \"content\": \"You are a mathematician\"\r\n    },\r\n    {\r\n      \"role\": \"user\",\r\n      \"content\": \"what is capital of The Netherlands\"\r\n    }\r\n  ]\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/llm/chat",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"llm",
+						"chat"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "http://localhost:8000",
+			"type": "default"
+		}
+	]
+}

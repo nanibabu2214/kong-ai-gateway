@@ -1,6 +1,6 @@
 # Kong API Gateway Docker Setup
 
-This repository contains a Docker Compose configuration for setting up Kong API Gateway with integrated AI model services, monitoring tools like Prometheus and Grafana.
+This repository contains a Docker Compose configuration for setting up Kong API Gateway with integrated AI model services, AI  plugins, and monitoring tools.
 
 ## Components
 
@@ -10,13 +10,43 @@ This repository contains a Docker Compose configuration for setting up Kong API 
 - **Grafana**: Metrics visualization and monitoring dashboard
 - **AI Model Services**: Integration with multiple AI providers (Hugging Face, Gemini, Mistral, Cohere)
 
+## Plugin Architecture
+
+The setup includes several custom plugins for AI request handling:
+
+1. **AI Proxy Plugin** (`ai-proxy.yaml`)
+   - Handles routing and proxying to AI services
+   - Manages authentication and request forwarding
+
+2. **Prompt Decorator** (`prompt-decorator.yaml`)
+   - Enhances AI prompts with additional context
+   - Adds system-level instructions
+
+3. **Prompt Guard** (`prompt-guard.yaml`)
+   - Implements content filtering
+   - Validates prompt safety and compliance
+
+4. **Request Transformer** (`request-transformer.yaml`)
+   - Modifies incoming requests to match AI provider requirements
+   - Handles header and body transformations
+
+5. **Response Transformer** (`response-transformer.yaml`)
+   - Standardizes AI service responses
+   - Implements response formatting and cleanup
+
+6. **Prompt Template** (`prompt-template.yaml`)
+   - Manages predefined prompt templates
+   - Supports template variables and substitution
+
 ## Prerequisites
 
 - Docker and Docker Compose installed on your system
 - Git for cloning the repository
 - API keys from the AI service providers you plan to use
 
-## Environment Variables
+## Security and Environment Setup
+
+### Environment Variables
 
 Create a `.env` file in the root directory. Below is a template with descriptions for each variable:
 
@@ -36,14 +66,34 @@ COHERE_API_KEY=Bearer your_cohere_key    # Cohere API key (include 'Bearer ' pre
 KONNECT_PAT=your_konnect_pat             # Kong Konnect Personal Access Token
 GW_HOST=localhost                         # Gateway host (change if deploying to a different host)
 
-# Additional Configuration
-OWNERS=your_owner_id                      # Owner identifier for resource management
+# Plugin Authentication
+OWNERS=your_owner_key                     # API key for owners consumer group
+COHERE=your_cohere_key                   # API key for Cohere consumer
+GEMINI=your_gemini_key                   # API key for Gemini consumer
 ```
 
-> **Important**: 
-> - Keep your API keys secure and never commit them to version control
-> - All Bearer tokens should include the 'Bearer ' prefix
-> - Replace all placeholder values with your actual credentials
+### Security Best Practices
+
+1. **API Key Management**:
+   - Never commit the `.env` file to version control
+   - Use secrets management in production
+   - Rotate API keys periodically
+   - Use different API keys for development and production
+
+2. **Authentication**:
+   - All Bearer tokens must include the 'Bearer ' prefix
+   - Use strong, unique keys for each consumer group
+   - Implement rate limiting and usage quotas
+
+3. **Configuration Security**:
+   - Avoid hardcoding credentials in YAML files
+   - Use environment variables for sensitive data
+   - Regular security audits of configuration files
+
+4. **Production Deployment**:
+   - Use secure communication (HTTPS)
+   - Enable Kong's security plugins
+   - Implement proper network segmentation
 
 ## Quick Start
 
@@ -70,29 +120,52 @@ After successful startup, you can access the following services:
 - **Grafana**: http://localhost:3000 (default credentials: admin/admin)
 - **Prometheus**: http://localhost:9090
 
-## Available API Services
+## Gateway Services
 
-The following AI model services are configured and available through Kong Gateway:
+### AI Model Services
 
-### Hugging Face API
-- **Endpoint**: `/huggingface`
-- **Description**: Access to Hugging Face's model inference API
-- **Authentication**: Requires HUGGINGFACE_API_KEY in .env
+1. **Hugging Face API**
+   - **Base Endpoint**: `/huggingface`
+   - **Description**: Access to Hugging Face's model inference API
+   - **Authentication**: Requires HUGGINGFACE_API_KEY
+   - **Plugins**: AI Proxy, Prompt Guard, Request Transformer
 
-### Gemini API
-- **Endpoint**: `/gemini`
-- **Description**: Access to Google's Gemini AI models
-- **Authentication**: Requires GEMINI_API_KEY in .env
+2. **Gemini API**
+   - **Base Endpoint**: `/gemini`
+   - **Description**: Access to Google's Gemini AI models
+   - **Authentication**: Requires GEMINI_API_KEY
+   - **Consumer Group**: gemini
+   - **Plugins**: AI Proxy, Prompt Template, Response Transformer
 
-### Mistral API
-- **Endpoint**: `/mistral`
-- **Description**: Access to Mistral AI's language models
-- **Authentication**: Requires MISTRAL_API_KEY in .env
+3. **Mistral API**
+   - **Base Endpoint**: `/mistral`
+   - **Description**: Access to Mistral AI's language models
+   - **Authentication**: Requires MISTRAL_API_KEY
+   - **Plugins**: AI Proxy, Prompt Decorator
 
-### Cohere API
-- **Endpoint**: `/cohere`
-- **Description**: Access to Cohere's AI models
-- **Authentication**: Requires COHERE_API_KEY in .env
+4. **Cohere API**
+   - **Base Endpoint**: `/cohere`
+   - **Description**: Access to Cohere's AI models
+   - **Authentication**: Requires COHERE_API_KEY
+   - **Consumer Group**: cohere
+   - **Plugins**: AI Proxy, Request Transformer
+
+### Plugin Services
+
+1. **Prompt Management**
+   - **Endpoint**: `/prompts`
+   - **Features**: Template management, prompt validation
+   - **Associated Plugins**: Prompt Template, Prompt Guard
+
+2. **Request Processing**
+   - **Endpoint**: `/transform`
+   - **Features**: Request/Response transformation
+   - **Associated Plugins**: Request Transformer, Response Transformer
+
+3. **AI Proxy Service**
+   - **Endpoint**: `/ai-proxy`
+   - **Features**: Load balancing, routing, authentication
+   - **Associated Plugin**: AI Proxy
 
 ## Configuration Files
 

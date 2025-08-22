@@ -16,6 +16,9 @@ x-kong-config: &kong-env
   HUGGINGFACE_API_KEY : ${HUGGINGFACE_API_KEY}
   MISTRAL_API_KEY : ${MISTRAL_API_KEY}
   COHERE_API_KEY : ${COHERE_API_KEY}
+  OWNERS : ${OWNERS}
+  COHERE : ${COHERE}
+  GEMINI : ${GEMINI}
   # KONG_LICENSE_DATA: "\${KONG_LICENSE_DATA}"  # Kong Enterprise license passed via environment variable
 
 services:

@@ -1,4 +1,20 @@
 _format_version: "3.0"
+consumers:
+- acls:
+  - group: owners
+  keyauth_credentials:
+  - key: '{vault://env/OWNERS}'
+  username: llm-owners
+- acls:
+  - group: cohere
+  keyauth_credentials:
+  - key: '{vault://env/COHERE}'
+  username: team-cohere
+- acls:
+  - group: gemini
+  keyauth_credentials:
+  - key: '{vault://env/GEMINI}'
+  username: team-gemini
 plugins:
 - config:
     ai_metrics: true
@@ -35,7 +51,7 @@ plugins:
 services:
 - connect_timeout: 60000
   enabled: true
-  host: api.cohere.com
+  host: localhost
   name: AI-Prompt-Decorator
   path: /v2/chat
   port: 443
@@ -356,7 +372,7 @@ services:
   write_timeout: 60000
 - connect_timeout: 60000
   enabled: true
-  host: api.perplexity.ai
+  host: localhost
   name: AI-Proxy
   path: /chat/completions
   port: 443
@@ -373,8 +389,25 @@ services:
     name: cohere-chat
     path_handling: v0
     paths:
-    - /v1/chat
+    - /llm/chat
     plugins:
+    - config:
+        allow:
+        - owners
+        - cohere
+        always_use_authenticated_groups: false
+        deny: null
+        hide_groups_header: false
+      enabled: true
+      name: acl
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - ai-proxy
+      - cohere
     - config:
         auth:
           allow_override: false
@@ -425,6 +458,27 @@ services:
       - https
       tags:
       - cohere
+      - ai-proxy
+    - config:
+        anonymous: null
+        hide_credentials: false
+        key_in_body: false
+        key_in_header: true
+        key_in_query: true
+        key_names:
+        - apikey
+        realm: null
+        run_on_preflight: true
+      enabled: true
+      name: key-auth
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - ai-proxy
+      - cohere
     preserve_host: false
     protocols:
     - http
@@ -434,6 +488,7 @@ services:
     response_buffering: true
     strip_path: true
     tags:
+    - ai-proxy
     - cohere
   - headers:
       x-llm-model:
@@ -444,8 +499,25 @@ services:
     name: gemini-chat
     path_handling: v0
     paths:
-    - /v1/chat
+    - /llm/chat
     plugins:
+    - config:
+        allow:
+        - owners
+        - gemini
+        always_use_authenticated_groups: false
+        deny: null
+        hide_groups_header: false
+      enabled: true
+      name: acl
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - ai-proxy
+      - gemini
     - config:
         auth:
           allow_override: false
@@ -496,6 +568,27 @@ services:
       - https
       tags:
       - gemini
+      - ai-proxy
+    - config:
+        anonymous: null
+        hide_credentials: false
+        key_in_body: false
+        key_in_header: true
+        key_in_query: true
+        key_names:
+        - apikey
+        realm: null
+        run_on_preflight: true
+      enabled: true
+      name: key-auth
+      protocols:
+      - grpc
+      - grpcs
+      - http
+      - https
+      tags:
+      - ai-proxy
+      - gemini
     preserve_host: false
     protocols:
     - http
@@ -506,6 +599,7 @@ services:
     strip_path: true
     tags:
     - gemini
+    - ai-proxy
   - headers:
       x-llm-model:
       - hugging-face
@@ -516,7 +610,7 @@ services:
     name: hugginface-chat
     path_handling: v0
     paths:
-    - /v1/chat
+    - /llm/chat
     plugins:
     - config:
         auth:
@@ -569,7 +663,8 @@ services:
       - http
       - https
       tags:
-      - hugginface
+      - ai-proxy
+      - huggingface
     preserve_host: false
     protocols:
     - http
@@ -579,7 +674,8 @@ services:
     response_buffering: true
     strip_path: true
     tags:
-    - hugginface
+    - ai-proxy
+    - huggingface
   - headers:
       x-llm-model:
       - mistral
@@ -589,7 +685,7 @@ services:
     name: mistral-chat
     path_handling: v0
     paths:
-    - /v1/chat
+    - /llm/chat
     plugins:
     - config:
         auth:
@@ -641,6 +737,7 @@ services:
       - https
       tags:
       - mistral
+      - ai-proxy
     preserve_host: false
     protocols:
     - http
@@ -651,6 +748,7 @@ services:
     strip_path: true
     tags:
     - mistral
+    - ai-proxy
   - https_redirect_status_code: 426
     name: ping
     path_handling: v0
@@ -665,10 +763,9 @@ services:
     response_buffering: true
     strip_path: true
     tags:
-    - kong-ai
-    - llm
+    - ai-proxy
   tags:
-  - aI-proxy
+  - ai-proxy
   write_timeout: 60000
 - connect_timeout: 60000
   enabled: true
@@ -770,7 +867,7 @@ services:
     name: route-response-transformer
     path_handling: v0
     paths:
-    - /response-transformer
+    - /response-transform
     plugins:
     - config:
         http_proxy_host: null
@@ -818,8 +915,9 @@ services:
           route_type: llm/v1/chat
         max_request_body_size: 8192
         parse_llm_response_json_instructions: false
-        prompt: ' if there is any credit card Information, please mask value and show
-          only last 4 digits'
+        prompt: Only apply this for API response body, if there is any credit card
+          Information, please mask value and show only last 4 digits. DO NOT add any
+          new charachters for response apart from request tag in payload
         transformation_extract_pattern: null
       enabled: true
       name: ai-response-transformer
@@ -850,3 +948,9 @@ vaults:
   prefix: local-vault
   tags:
   - kong-ai
+  - prompt-guard
+  - prompt-decorator
+  - prompt-template
+  - ai-proxy
+  - response-transformer
+  - request-transformer

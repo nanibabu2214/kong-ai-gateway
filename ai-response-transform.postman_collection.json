@@ -1,0 +1,72 @@
+{
+	"info": {
+		"_postman_id": "b3e9c8ac-9af2-4de2-8a6d-7f3161d4763b",
+		"name": "ai-response-transform",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "22354501",
+		"_collection_link": "https://testers-7633.postman.co/workspace/test~fd071c61-e17a-4858-9130-dc63c8aa5f5a/collection/22354501-b3e9c8ac-9af2-4de2-8a6d-7f3161d4763b?action=share&source=collection_link&creator=22354501"
+	},
+	"item": [
+		{
+			"name": "response-transform",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-llm-model",
+						"value": "cohere",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"firstName\": \"John\",\r\n    \"vendor\": \"1111 2222 3333 5555\",\r\n    \"lastName\": \"Doe\",\r\n    \"city\": \"London\",\r\n    \"cc\": \"5555 5555 5555 4444\",\r\n    \"mobile\": \"+44 12345678\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/response-transform",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"response-transform"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "http://localhost:8000"
+		}
+	]
+}

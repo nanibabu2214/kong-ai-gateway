@@ -1,0 +1,72 @@
+{
+	"info": {
+		"_postman_id": "58a1b78f-ea97-40a0-a163-9ba43bfd862f",
+		"name": "ai-request-transform",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "22354501",
+		"_collection_link": "https://testers-7633.postman.co/workspace/test~fd071c61-e17a-4858-9130-dc63c8aa5f5a/collection/22354501-58a1b78f-ea97-40a0-a163-9ba43bfd862f?action=share&source=collection_link&creator=22354501"
+	},
+	"item": [
+		{
+			"name": "request-transform",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-llm-model",
+						"value": "cohere",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"firstName\": \"John\",\r\n    \"lastName\": \"Doe\",\r\n    \"city\": \"amsterdam\"\r\n}\r\n\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/request-transform",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"request-transform"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "http://localhost:8000"
+		}
+	]
+}

@@ -7,18 +7,20 @@ networks:
 
 # Common environment variables used by Kong services (bootstrap and CP)
 x-kong-config: &kong-env
-  KONG_DATABASE: postgres             # Use Postgres as the backing database
-  KONG_PG_HOST: kong-oss-database      # Hostname of the Postgres service
-  KONG_PG_DATABASE: kong              # Name of the database to connect to
-  KONG_PG_USER: kong                  # Database username
-  KONG_PG_PASSWORD: ${KONG_PG_PASSWORD}              # Database password
+  KONG_DATABASE: postgres                 # Use Postgres as the backing database
+  KONG_PG_HOST: kong-oss-database         # Hostname of the Postgres service
+  KONG_PG_DATABASE: kong                  # Name of the database to connect to
+  KONG_PG_USER: kong                      # Database username
+  KONG_PG_PASSWORD: ${KONG_PG_PASSWORD}   # Database password
+
   GEMINI_API_KEY : ${GEMINI_API_KEY}
-  HUGGINGFACE_API_KEY : ${HUGGINGFACE_API_KEY}
-  MISTRAL_API_KEY : ${MISTRAL_API_KEY}
-  COHERE_API_KEY : ${COHERE_API_KEY}
-  OWNERS : ${OWNERS}
-  COHERE : ${COHERE}
-  GEMINI : ${GEMINI}
+  HUGGINGFACE_API_KEY : ${HUGGINGFACE_API_KEY}  #huggingface api key
+  MISTRAL_API_KEY : ${MISTRAL_API_KEY}          #mistral api key
+  COHERE_API_KEY : ${COHERE_API_KEY}            #cohere api key
+
+  OWNERS : ${OWNERS}                    #apikey plugin credential for consumer owners
+  COHERE : ${COHERE}                    #apikey plugin credential for consumer cohere
+  GEMINI : ${GEMINI}                    #apikey plugin credential for consumer gemini
   # KONG_LICENSE_DATA: "\${KONG_LICENSE_DATA}"  # Kong Enterprise license passed via environment variable
 
 services:
